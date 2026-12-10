@@ -59,6 +59,33 @@ enum ProcurementRequestStatus {
   CANCELLED
 }
 
+enum VariationType {
+  ADDITION
+  OMISSION
+}
+
+enum VariationStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum VariationHistoryAction {
+  CREATED
+  UPDATED
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ContractBaselineSource {
+  COST_PLAN
+  MANUAL
+}
+
 model User {
   id        String  @id @default(cuid())
   name      String
@@ -74,6 +101,10 @@ model User {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  confirmedContractBaselines ContractBaseline[] @relation("ContractBaselineConfirmedBy")
+  createdVariations          Variation[]        @relation("VariationCreatedBy")
+  variationHistoryEntries    VariationHistory[] @relation("VariationHistoryActor")
 
   @@index([email])
 }
@@ -135,6 +166,9 @@ model Project {
   boq                 Boq?
   costPlan            CostPlan?
   procurementRequests ProcurementRequest[]
+
+  contractBaseline ContractBaseline?
+  variations       Variation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -271,6 +305,82 @@ model CostPlanItem {
   @@index([costPlanSectionId])
   @@index([costPlanSectionId, sortOrder])
   @@index([sourceBoqItemId])
+}
+
+model ContractBaseline {
+  id        String @id @default(cuid())
+  projectId String @unique
+
+  originalContractValue Decimal                @db.Decimal(18, 2)
+  currency              String                 @default("NGN")
+  source                ContractBaselineSource
+  sourceCostPlanId      String?
+  reference             String?
+  confirmedAt           DateTime               @default(now())
+  confirmedById         String
+
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  confirmedBy User    @relation("ContractBaselineConfirmedBy", fields: [confirmedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([confirmedById])
+  @@index([sourceCostPlanId])
+}
+
+model Variation {
+  id        String @id @default(cuid())
+  projectId String
+
+  variationNumber      String
+  title                String
+  description          String?
+  reason               String?
+  instructionReference String?
+
+  type   VariationType
+  amount Decimal         @db.Decimal(18, 2)
+  status VariationStatus @default(DRAFT)
+
+  createdById String
+  submittedAt DateTime?
+  approvedAt  DateTime?
+  rejectedAt  DateTime?
+  cancelledAt DateTime?
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy User    @relation("VariationCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  history VariationHistory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, variationNumber])
+  @@index([projectId])
+  @@index([projectId, status])
+  @@index([createdById])
+}
+
+model VariationHistory {
+  id          String @id @default(cuid())
+  variationId String
+  actorId     String
+
+  action     VariationHistoryAction
+  fromStatus VariationStatus?
+  toStatus   VariationStatus?
+  note       String?
+
+  variation Variation @relation(fields: [variationId], references: [id], onDelete: Cascade)
+  actor     User      @relation("VariationHistoryActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([variationId])
+  @@index([actorId])
+  @@index([createdAt])
 }
 
 model Supplier {
