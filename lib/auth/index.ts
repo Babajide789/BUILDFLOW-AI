@@ -56,3 +56,10 @@ export {
   requireProjectProcurementRequestAccess,
   requireSupplierAccess,
 } from "@/lib/auth/procurement-access"
+
+export {
+  requireVariationAccess,
+  requireVariationApprovalAccess,
+  requireProjectVariationAccess,
+  requireProjectVariationApprovalAccess,
+} from "@/lib/auth/variation-access"

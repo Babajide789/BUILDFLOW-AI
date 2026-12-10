@@ -1,9 +1,11 @@
+
 import Link from "next/link"
 import {
   ArrowLeft,
   CalendarDays,
   Calculator,
   ClipboardList,
+  FileText,
   MapPin,
   Truck,
   UserRound,
@@ -139,6 +141,23 @@ export function ProjectDetailHeader({
               <TooltipTrigger
                 render={
                   <Link
+                    href={`/projects/${project.id}/variations`}
+                    className="inline-flex h-9 items-center justify-center gap-2 rounded-md border bg-background px-4 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                }
+              >
+                <FileText className="size-4" aria-hidden="true" />
+                Variations
+              </TooltipTrigger>
+              <TooltipContent>
+                Open project variations
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Link
                     href={`/projects/${project.id}/procurement`}
                     className="inline-flex h-9 items-center justify-center gap-2 rounded-md border bg-background px-4 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
@@ -147,7 +166,9 @@ export function ProjectDetailHeader({
                 <Truck className="size-4" aria-hidden="true" />
                 Procurement
               </TooltipTrigger>
-              <TooltipContent>Open project procurement</TooltipContent>
+              <TooltipContent>
+                Open project procurement
+              </TooltipContent>
             </Tooltip>
 
             {showEditAction ? (
@@ -162,7 +183,9 @@ export function ProjectDetailHeader({
                 >
                   Edit project
                 </TooltipTrigger>
-                <TooltipContent>Edit project details</TooltipContent>
+                <TooltipContent>
+                  Edit project details
+                </TooltipContent>
               </Tooltip>
             ) : null}
           </div>
